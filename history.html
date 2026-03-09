@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Attendance History</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+body{font-family:Poppins,Arial;background:linear-gradient(135deg,#6a11cb,#2575fc);color:#fff;margin:0;padding:20px}
+.container{max-width:1000px;margin:auto}
+.card{background:rgba(255,255,255,0.08);padding:18px;border-radius:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)}
+th{opacity:0.9}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Attendance History</h2>
+  <div class="card">
+    <table id="historyTable">
+      <thead><tr><th>Time</th><th>Name</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div style="margin-top:12px"><button onclick="window.location.href='index.html'">Back</button></div>
+</div>
+<script>
+async function loadHistory(){
+  const res = await fetch('/api/history').then(r=>r.json());
+  if(res.success){
+    const tbody = document.querySelector('#historyTable tbody');
+    tbody.innerHTML='';
+    res.history.slice().reverse().forEach(r=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML = `<td>${r.Time}</td><td>${r.Name}</td><td>${r.Status}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+loadHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<style>
+body{font-family:Poppins,Arial;background:linear-gradient(135deg,#6a11cb,#2575fc);color:#fff;margin:0;padding:20px}
+.container{max-width:1000px;margin:auto}
+.card{background:rgba(255,255,255,0.08);padding:18px;border-radius:12px;margin-bottom:12px}
+.kv{display:flex;gap:12px;align-items:center}
+.kv .box{flex:1;background:rgba(255,255,255,0.06);padding:14px;border-radius:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Admin Dashboard</h2>
+  <div class="card kv">
+    <div class="box"><div style="font-size:20px" id="totalStudents">--</div><div>Total Students</div></div>
+    <div class="box"><div style="font-size:20px" id="todayPresent">--</div><div>Present (last)</div></div>
+    <div class="box"><div style="font-size:20px" id="todayAbsent">--</div><div>Absent (last)</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Recent Attendance</h3>
+    <div id="recentList"></div>
+  </div>
+
+  <div style="margin-top:12px"><button onclick="window.location.href='index.html'">Back</button></div>
+</div>
+
+<script>
+async function loadAdmin(){
+  const res = await fetch('/api/history').then(r=>r.json());
+  if(!res.success) return;
+  const rows = res.history;
+  // derive student list from labels.json if available by trying to fetch it
+  let students = [];
+  try{
+    const ltxt = await fetch('labels.json').then(r=>r.json());
+    // labels.json maps name->id or id->name; try to extract unique names
+    if(Array.isArray(ltxt)) students = ltxt;
+    else if(typeof ltxt==='object') students = Object.keys(ltxt);
+  }catch(e){ /* ignore */ }
+
+  const uniqueStudents = students.length?students: Array.from(new Set(rows.map(r=>r.Name)));
+  document.getElementById('totalStudents').innerText = uniqueStudents.length || '--';
+
+  // compute last attendance snapshot
+  if(rows.length){
+    // group by time, take last time's rows
+    const lastTime = rows[rows.length-1].Time;
+    const lastRows = rows.filter(r=>r.Time===lastTime);
+    const present = lastRows.filter(r=>r.Status==='Present').length;
+    const absent = lastRows.filter(r=>r.Status==='Absent').length;
+    document.getElementById('todayPresent').innerText = present;
+    document.getElementById('todayAbsent').innerText = absent;
+    const recent = document.getElementById('recentList');
+    recent.innerHTML = lastRows.map(r=>`<div>${r.Name} — ${r.Status}</div>`).join('');
+  }
+}
+
+loadAdmin();
+</script>
+</body>
+</html>

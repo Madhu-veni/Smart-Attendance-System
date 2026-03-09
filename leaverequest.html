@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Leave Request</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        form { background: #f4f4f4; padding: 20px; border-radius: 8px; max-width: 500px; margin: auto; }
+        label, input, textarea, button { display: block; width: 100%; margin-bottom: 10px; }
+        input[type="date"], textarea { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px; background-color: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        #message { margin-top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>Submit a Leave Request</h1>
+
+    <form id="leave-form">
+        <label for="student">Student ID:</label>
+        <input type="text" id="student" name="student" required>
+
+        <label for="start_date">Start Date:</label>
+        <input type="date" id="start_date" name="start_date" required>
+
+        <label for="end_date">End Date:</label>
+        <input type="date" id="end_date" name="end_date" required>
+
+        <label for="reason">Reason:</label>
+        <textarea id="reason" name="reason" rows="4" required></textarea>
+
+        <button type="submit">Submit Request</button>
+    </form>
+    
+    <p id="message"></p>
+
+    <script>
+        const form = document.getElementById('leave-form');
+        const message = document.getElementById('message');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                student: form.student.value,
+                start_date: form.start_date.value,
+                end_date: form.end_date.value,
+                reason: form.reason.value
+            };
+
+            try {
+                const response = await fetch('/api/leave', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                if (response.ok) {
+                    message.textContent = 'Leave request submitted successfully!';
+                    message.style.color = 'green';
+
+                    // Redirect to index after 1.5s
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 1500);
+
+                } else {
+                    const errorData = await response.json();
+                    message.textContent = `Error: ${JSON.stringify(errorData)}`;
+                    message.style.color = 'red';
+                }
+
+            } catch (error) {
+                message.textContent = 'An error occurred. Please try again.';
+                message.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
